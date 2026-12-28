@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>サッカー選手名鑑</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="選手名鑑">
+<meta name="claude:search" content="こども向けのサッカー選手名鑑。選手カードをえらぶと、プロフィール、能力グラフ、必殺技、年表が見られる。自分で星をつけたり、絵をかいたり、写真を入れたり、メモや自分の選手カードを足したりできる。黄色い背景に赤と黒の選手カードがならぶ、トレーディングカード風の図鑑アプリ。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--y:#ffc629;--k:#17181c;--w:#fff;--r:#b3121d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--y);color:var(--k);font:500 17px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.2;font-weight:900}
+.n{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;line-height:1}
+.wrap{max-width:1100px;margin:auto;padding:20px max(4vw,16px)}
+button,.btn{font:inherit;font-weight:700;min-height:48px;padding:8px 18px;border:0;border-radius:10px;background:var(--k);color:var(--w);cursor:pointer;touch-action:manipulation}
+button.sub{background:var(--w);color:var(--k);box-shadow:inset 0 0 0 2px var(--k)}
+:focus-visible{outline:4px solid #1565d8;outline-offset:2px}
+input,textarea{font:inherit;width:100%;padding:10px 12px;border:2px solid var(--k);border-radius:10px;background:var(--w);color:var(--k)}
+label{font-weight:700;display:block}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(30px,5vw,46px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.chips button{background:var(--w);color:var(--k)}.chips button[aria-pressed=true]{background:var(--k);color:var(--w)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px}
+.card{position:relative;display:block;width:100%;aspect-ratio:3/4;padding:0;border-radius:16px;overflow:hidden;text-align:left;color:#fff;background:linear-gradient(115deg,var(--c1) 0 56%,var(--ac) 56% 60%,var(--c2) 60%);box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .15s}
+.card:not([disabled]):hover{transform:translateY(-4px)}
+.card img.f{position:absolute;left:14px;top:14px;width:52px;border:2px solid #fff}
+.card .n{position:absolute;left:14px;top:58px;font-size:112px}
+.card .pic{position:absolute;right:12px;top:14px;width:46%;aspect-ratio:4/5;object-fit:cover;border:4px solid #fff;background:#fff}
+.card .b{position:absolute;inset:auto 0 0;background:var(--k);padding:12px 14px}
+.card .b b{display:block;font-size:20px;font-weight:900;line-height:1.25}.card .b span{font-size:14px;font-weight:500}
+.card[disabled]{opacity:1;cursor:default}
+.add{background:var(--w);color:var(--k);border:4px dashed var(--k);box-shadow:none;display:grid;place-content:center;text-align:center;font-size:20px;font-weight:900}
+.add i{font:400 90px/1 "Bebas Neue",Impact,sans-serif}
+.note{margin-top:28px;background:var(--w);border-radius:14px;padding:16px 18px}
+.note summary{font-weight:900;cursor:pointer;min-height:32px}.note textarea{margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+</style>
+<main id="home" class="wrap">
+  <div class="top"><h1>サッカー選手名鑑</h1><button id="toAdd">せんしゅを ふやす</button></div>
+  <div class="chips" id="chips" role="group" aria-label="くにで えらぶ"></div>
+  <div class="grid" id="grid"></div>
+  <details class="note"><summary>おうちの人へ：書いたものの ほぞん</summary>
+    <p>書いたものは、この iPad の中だけに残ります。ほかの人には見えません。<b>ホーム画面の アイコンを 消すと、中身も 消えることが あります。</b>ときどき「ファイルに ほぞん」で控えを作ってください（絵と写真も入ります）。</p>
+    <div class="row"><button id="fOut">ファイルに ほぞん</button><button id="fIn" class="sub">ファイルから もどす</button></div><input type="file" id="fPick" accept=".json,application/json" hidden>
+    <p>前の アプリで コピーした 文字は、ここに はって もどせます。</p>
+    <textarea id="bk" rows="3" aria-label="ほぞん用の文字"></textarea>
+    <div class="row"><button id="bkOut">コピーする</button><button id="bkIn" class="sub">はった文字から もどす</button></div>
+    <p id="bkMsg" role="status"></p>
+  </details>
+</main>
+
+<style>
+.hero{background:linear-gradient(115deg,var(--c1) 0 62%,var(--ac) 62% 64%,var(--c2) 64%);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:24px;align-items:end;padding-bottom:0}
+.bar{display:flex;gap:10px;justify-content:space-between;grid-column:1/-1}
+.bar button{background:#fff;color:var(--k)}
+.ct{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:900}.ct img{width:84px;border:3px solid #fff}
+.big{font-size:clamp(130px,26vw,250px)}
+.lab{font-weight:700;color:#fff}
+.hero h2{font-size:clamp(28px,5vw,48px);padding:14px 0 6px}
+.hero .en{font-size:28px;letter-spacing:.06em;padding-bottom:18px}
+.frame{background:#fff;padding:8px;align-self:center}
+.frame .in{position:relative;aspect-ratio:4/5;background:#fff3cd;display:grid;place-content:center;text-align:center;color:var(--k);font-weight:700}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame .row{margin-top:8px}.frame button{flex:1;padding:8px}
+.facts{background:var(--k);color:#fff}
+.facts .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 20px;padding-block:16px}
+.facts dt{color:var(--y);font-size:14px;font-weight:700}.facts dd{margin:0;font-size:22px;font-weight:900;line-height:1.3}
+.white{background:#fff}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px 44px}
+.sec{font-size:24px;margin-bottom:12px}
+.st{display:grid;grid-template-columns:6.6em minmax(0,1fr) 44px;align-items:center;gap:10px;font-weight:700;min-height:44px}
+.st .t{height:16px;background:#e4e4e4;border-radius:8px;overflow:hidden}.st .t i{display:block;height:100%;background:var(--c1)}
+.st .n{font-size:28px;text-align:right}
+.stars{display:flex}.stars button{background:none;color:#c9c9c9;font-size:32px;line-height:1;min-height:46px;padding:0 5px}.stars button.on{color:var(--c1)}
+.small{font-size:14px}
+.waza{background:var(--ac)}.waza h3{font-size:clamp(28px,5vw,44px)}.waza p{font-weight:700}
+.line{list-style:none;margin:0;padding:0}
+.line li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;padding:14px 12px;border-bottom:2px solid #ddd}
+.line li.hi{background:var(--y);border:0}.line li:last-child{border:0}
+.line .n{font-size:50px;color:var(--c1);text-align:right}.line .n small{font:700 15px "Zen Kaku Gothic New",sans-serif}
+.line b{font-size:20px;font-weight:900;display:block;line-height:1.35}
+.road{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--k);color:#fff;padding:14px 16px;font-weight:900;font-size:19px;margin-top:22px}.road img{width:40px;vertical-align:-5px;margin-right:8px}
+.seal{display:flex;gap:14px;margin-top:14px}.seal button{width:78px;height:78px;border-radius:50%;padding:0;background:#fff;color:var(--c1);font-size:46px;line-height:1;box-shadow:inset 0 0 0 4px var(--y)}
+@media(max-width:700px){.hero{background:var(--c1)}}
+@media(max-width:560px){.hero .wrap{gap:14px}.frame .row{flex-direction:column}.ct{font-size:18px}.ct img{width:56px}.bar button{padding:8px 12px}}
+</style>
+<main id="view" hidden></main>
+
+<style>
+dialog{border:0;border-radius:18px;padding:20px;width:min(94vw,640px);max-height:94dvh;overflow:auto;color:var(--k);background:#fff}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{font-size:26px;margin-bottom:12px}
+#af{display:grid;gap:12px}
+#aHit{display:grid;gap:8px}#aHit button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:var(--y);color:var(--k)}#aHit img{width:42px;border:2px solid #fff}#aHit p{margin:0}#aHit small{display:block}
+#cv{display:block;width:100%;max-width:calc(62dvh*.8);margin:auto;aspect-ratio:4/5;border:3px solid var(--k);touch-action:none;background:#fff}
+.pal{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.pal button{width:46px;min-height:46px;border-radius:50%;padding:0;box-shadow:inset 0 0 0 2px #0004}.pal button[aria-pressed=true]{outline:4px solid var(--k);outline-offset:2px}
+</style>
+<dialog id="dAdd" aria-labelledby="aT"><h2 id="aT">じぶんの せんしゅカード</h2>
+<form id="af">
+<label>だれの カードを つくる？<input id="aName" maxlength="24" required autocomplete="off" placeholder="れい：みとま"></label>
+<div id="aHit" aria-live="polite"></div>
+<details id="aMore"><summary>じぶんで ぜんぶ 書く</summary><div style="display:grid;gap:12px;margin-top:10px">
+<label>くに<input id="aCountry" maxlength="16" autocomplete="off"></label>
+<label>せばんごう<input id="aNum" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+<label>チーム<input id="aTeam" maxlength="24" autocomplete="off"></label>
+<label>ひっさつわざ<input id="aWaza" maxlength="30" autocomplete="off"></label></div></details>
+<div class="row"><button id="aGo">この 名前だけで つくる</button><button type="button" class="sub" id="aNo">やめる</button></div>
+</form></dialog>
+<dialog id="dDraw" aria-labelledby="dT"><h2 id="dT">せんしゅの 絵を かこう</h2>
+<canvas id="cv" width="800" height="1000"></canvas>
+<div class="pal" id="pal"></div>
+<div class="row"><button id="dOk">この絵に する</button><button id="dUndo" class="sub">ひとつ もどす</button><button id="dClr" class="sub">ぜんぶ けす</button><button id="dNo" class="sub">やめる</button></div>
+</dialog>
+<input type="file" id="pick" accept="image/*" hidden>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* ===== せんしゅデータ：ここに ふやす ===== */
+const KEYS=['スピード','シュート','パス','ドリブル','しゅび','体の つよさ'];
+const PLAYERS=[
+{id:'yamal',name:'ラミン・ヤマル',en:'LAMINE YAMAL',country:'スペイン',flag:'es',num:'10',numL:'バルセロナの せばんごう',num2:'ワールドカップでは 19ばん',pos:'フォワード（右ウイング）',
+ c1:'#b3121d',c2:'#8c0c16',ac:'#ffc629',
+ facts:[['たんじょう日','2007年7月13日'],['しんちょう','178cm'],['ききあし','ひだり'],['いまの チーム','バルセロナ']],
+ st:[86,84,87,93,38,61],
+ waza:'カットイン・シュート',wazaT:'右から 中へ 切りこみ、左足で まげて ゴールの すみへ！',waza2:'もう1つの わざ：トリベラ（足の 外がわで まげる パス）',
+ line:[[4,'サッカーを はじめる','スペインの 町の チーム「ラ・トレタ」に 入る。'],[7,'名門 バルセロナへ','6さいの とき 見つけてもらい、つぎの年に 入った。'],[15,'プロの しあいに デビュー！','まだ 15さいなのに、大人と いっしょに たたかった。'],[18,'けがで しあいに 出られない','左の 太ももの うらを いため、2か月ちかく 出られなかった。'],[19,'ワールドカップで ゆうしょう！','けがから もどり、決勝で アルゼンチンに 1-0で かった。',1]],
+ road:[['es','ラ・トレタ'],['es','バルセロナ']],asof:'2026年12月に しらべた ないよう'},
+{id:'ronaldo',name:'クリスティアーノ・ロナウド',en:'CRISTIANO RONALDO',country:'ポルトガル',flag:'pt',num:'7',numL:'アル・ナスルの せばんごう',num2:'ポルトガル代表でも 7ばんだった',pos:'フォワード',
+ c1:'#0b6b3a',c2:'#b3121d',ac:'#ffc629',
+ facts:[['たんじょう日','1985年2月5日'],['しんちょう','187cm'],['ききあし','みぎ'],['いまの チーム','アル・ナスル']],
+ st:[67,88,75,78,33,75],
+ waza:'むかいてん シュート',wazaT:'ボールを ほとんど 回さずに ける フリーキック。ゆれながら ゴールへ！',waza2:'もう1つの わざ：ジャンプ・ヘッド（だれよりも 高く とんで、頭で きめる）',
+ line:[[7,'サッカーチームに 入る','マデイラ島の 小さな チーム「アンドリーニャ」で はじめた。'],[12,'家族と はなれて 名門へ','島を 出て、遠い リスボンの スポルティングに 入った。'],[15,'心ぞうの 手じゅつ','心ぞうが 早く うちすぎる 病気に なった。手じゅつを して、サッカーに もどった。'],[18,'マンチェスター・ユナイテッドへ','イングランドの 強い チームに えらばれた。'],[31,'ヨーロッパで ゆうしょう！','キャプテンとして、ポルトガル代表 はじめての 大きな ゆうしょう。',1],[41,'代表を いんたい','代表で 146ゴール。男子の せかい記録！ クラブでは まだ げんえき。']],
+ road:[['pt','スポルティング'],['gb-eng','マンチェスター・U'],['es','レアル・マドリード'],['it','ユベントス'],['gb-eng','マンチェスター・U'],['sa','アル・ナスル']],asof:'2026年12月に しらべた ないよう'},
+{id:'messi',name:'リオネル・メッシ',en:'LIONEL MESSI',country:'アルゼンチン',flag:'ar',num:'10',numL:'インテル・マイアミの せばんごう',num2:'アルゼンチン代表でも 10ばんだった',pos:'フォワード',
+ c1:'#2a74a8',c2:'#1b5280',ac:'#ffd54a',
+ facts:[['たんじょう日','1987年6月24日'],['しんちょう','170cm'],['ききあし','ひだり'],['いまの チーム','インテル・マイアミ']],
+ st:[76,87,89,90,33,63],
+ waza:'切りこみ ドリブル',wazaT:'小さな タッチで あいてを ぬき、中へ 切りこんで 左足で シュート！',waza2:'もう1つの わざ：左足の フリーキック（ねらった ところへ まげて きめる）',
+ line:[[4,'サッカーを はじめる','お父さんが コーチの 町の チーム「グランドリ」に 入った。'],[10,'背が のびにくい 病気と わかる','ちりょうを つづけながら、サッカーを がんばった。'],[13,'海を こえて バルセロナへ','テストを うけて、アルゼンチンから スペインの 名門へ。'],[17,'リーグせんに デビュー！','バルセロナの トップチームで しあいに 出た。'],[35,'ワールドカップで ゆうしょう！','決勝で 2ゴール。大会の さいゆうしゅう せんしゅにも なった。',1],[39,'代表を いんたい','2026年の 決勝で スペインに まけた あと、発表した。クラブでは まだ げんえき。']],
+ road:[['ar','ニューウェルズ'],['es','バルセロナ'],['fr','パリ・サンジェルマン'],['us','インテル・マイアミ']],asof:'2026年12月に しらべた ないよう'}
+];
+/* ===== ほぞん（この きかいの 中だけ） ===== */
+const K='meikan1';let S={r:{},memo:{},t:{},seal:{},own:[]};
+const clean=o=>{const g=x=>x&&typeof x=='object'&&!Array.isArray(x)?x:{};return{r:g(o.r),memo:g(o.memo),t:g(o.t),seal:g(o.seal),own:Array.isArray(o.own)?o.own.filter(p=>p&&/^own-\d+$/.test(p.id)):[]}};
+try{S=clean(JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const mem={};let dbp;
+const db=()=>dbp??=new Promise((ok,no)=>{const q=indexedDB.open('meikanPics',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const pics={async load(){try{const d=await db();await new Promise(ok=>{const c=d.transaction('p').objectStore('p').openCursor();c.onsuccess=()=>{const r=c.result;if(r){mem[r.key]=r.value;r.continue()}else ok()};c.onerror=ok})}catch(e){}},
+ async set(id,v){v?mem[id]=v:delete mem[id];try{const s=(await db()).transaction('p','readwrite').objectStore('p');v?s.put(v,id):s.delete(id)}catch(e){}}};
+/* ===== 名前で さがす せんしゅデータ：国|番号(cはクラブ)|ポジション|名前|よみ|生年月日|チーム(*はワールドカップのとき)|能力 ===== */
+const RAW=`jp|7c|MF|三笘薫|みとまかおる 三苫|1997-05-20|ブライトン|83,76,76,86,57,63
+jp|8|MF|久保建英|くぼたけふさ|2001-06-04|レアル・ソシエダ|85,75,76,83,43,65
+jp|10|MF|堂安律|どうあんりつ|1998-06-16|フランクフルト|76,71,77,84,44,64
+jp|15|MF|鎌田大地|かまだだいち|1996-08-05|クリスタル・パレス|68,75,79,80,67,66
+jp|11|MF|前田大然|まえだだいぜん|1997-10-20|イプスウィッチ|92,77,70,76,64,77
+jp|14|MF|伊東純也|いとうじゅんや|1993-03-09|ヘンク|86,69,72,76,58,70
+jp|13|MF|中村敬斗|なかむらけいと|2000-07-28|リヨン|85,74,70,77,41,75
+jp|7|MF|田中碧|たなかあお|1998-09-10|リーズ|67,70,74,77,72,68
+jp|24|MF|佐野海舟|さのかいしゅう|2000-12-30|マインツ|81,59,68,81,83,76
+jp||MF|佐野航大|さのこうだい|2003-09-25|PSV|67,62,75,81,70,68
+jp|17|MF|鈴木唯人|すずきゆいと|2001-10-25|フライブルク|85,68,71,79,48,57
+jp||MF|南野拓実|みなみのたくみ|1995-01-16|モナコ|75,73,75,81,40,64
+jp|18|FW|上田綺世|うえだあやせ|1998-08-28|フェイエノールト*|74,78,62,73,30,73
+jp|19|FW|小川航基|おがわこうき|1997-08-08|町田ゼルビア|50,71,57,67,29,68
+jp|9|FW|後藤啓介|ごとうけいすけ|2005-06-03|フライブルク|68,72,52,67,30,68
+jp|26|FW|塩貝健人|しおがいけんと|2005-03-26|ヴォルフスブルク*|84,69,55,70,22,61
+jp|6|FW|町野修斗|まちのしゅうと|1999-09-30|ボルシアMG*|76,73,67,72,40,71
+jp|1|GK|鈴木彩艶|すずきざいおん|2002-08-21|アストン・ビラ|
+jp|23|GK|早川友基|はやかわともき|1999-03-03|鹿島アントラーズ|
+jp|12|GK|大迫敬介|おおさこけいすけ|1999-07-28|サンフレッチェ広島*|
+jp|22|DF|冨安健洋|とみやすたけひろ 富安|1998-11-05|アヤックス*|67,33,67,71,78,76
+jp|4|DF|板倉滉|いたくらこう|1997-01-27|ボルシアMG|65,56,62,73,76,75
+jp|21|DF|伊藤洋輝|いとうひろき|1999-05-12|バイエルン|74,57,71,72,80,72
+jp|16|DF|渡辺剛|わたなべつよし|1997-02-05|フェイエノールト|74,39,53,61,79,78
+jp|2|DF|菅原由勢|すがわらゆきなり|2000-06-28|カリャリ|71,54,73,72,71,71
+jp|3|DF|谷口彰悟|たにぐちしょうご|1991-07-15|シントトロイデン*|53,45,61,61,75,74
+jp|20|DF|瀬古歩夢|せこあゆむ|2000-06-07|ル・アーヴル|64,42,66,70,74,78
+jp|25|DF|鈴木淳之介|すずきじゅんのすけ|2003-07-12|コペンハーゲン|75,54,63,67,68,76
+jp|5|DF|長友佑都|ながともゆうと|1986-09-12|FC東京*|
+fr|10|FW|キリアン・エムバペ|えんばぺ むばっぺ|1998-12-20|レアル・マドリード*|96,91,80,92,29,76
+fr|7|FW|ウスマン・デンベレ||1997-05-15|パリ・サンジェルマン*|90,89,83,93,55,70
+fr|11|FW|マイケル・オリーセ|おりせ|2001-12-12|バイエルン*|83,82,89,91,47,69
+fr|20|FW|デジレ・ドゥエ|どぅえ|2005-06-03|パリ・サンジェルマン*|83,81,79,90,55,80
+fr|12|FW|ブラッドリー・バルコラ||2002-09-02|パリ・サンジェルマン*|92,76,78,84,39,67
+fr|24|MF|ラヤン・シェルキ||2003-08-17|マンチェスター・シティ*|74,79,85,91,41,67
+fr|17|DF|ウィリアン・サリバ|ういりあむ|2001-03-24|アーセナル*|77,41,68,73,90,82
+fr|13|MF|エンゴロ・カンテ||1991-03-29|フェネルバフチェ*|74,65,73,80,83,79
+fr|8|MF|オーレリアン・チュアメニ||2000-01-27|レアル・マドリード*|74,70,79,77,83,82
+fr|5|DF|ジュール・クンデ||1998-11-12|バルセロナ*|82,53,74,78,83,83
+fr|16|GK|マイク・メニャン||1995-07-03|ミラン*|
+gb-eng|9|FW|ハリー・ケイン||1993-07-28|バイエルン*|62,94,83,82,49,83
+gb-eng|10|MF|ジュード・ベリンガム||2003-06-29|レアル・マドリード*|79,86,83,88,79,85
+gb-eng|7|FW|ブカヨ・サカ||2001-09-05|アーセナル*|79,82,85,87,60,73
+gb-eng|4|MF|デクラン・ライス||1999-01-14|アーセナル*|72,75,86,81,85,84
+gb-eng|11|FW|マーカス・ラッシュフォード|らしゅふぉーど|1997-10-31|バルセロナ*|92,83,78,81,33,68
+gb-eng|21|MF|エベレチ・エゼ||1998-06-29|アーセナル*|74,80,82,87,57,68
+gb-eng|1|GK|ジョーダン・ピックフォード||1994-03-07|エバートン*|
+es|20|MF|ペドリ||2002-11-25|バルセロナ*|76,75,89,91,77,75
+es|16|MF|ロドリ||1996-06-22|マンチェスター・シティ*|62,78,86,81,85,81
+es|9|MF|ガビ||2004-08-05|バルセロナ*|
+es|17|FW|ニコ・ウィリアムズ||2002-07-12|アスレティック・ビルバオ*|93,77,79,86,37,67
+es|10|FW|ダニ・オルモ||1998-05-07|バルセロナ*|74,79,82,85,51,59
+es|7|FW|フェラン・トーレス||2000-02-29|バルセロナ*|88,84,78,82,40,74
+es|22|DF|パウ・クバルシ||2007-01-22|バルセロナ*|78,44,69,77,85,81
+es|24|DF|マルク・ククレジャ|くくれや|1998-07-22|チェルシー*|75,64,79,78,84,78
+es|23|GK|ウナイ・シモン||1997-06-11|アスレティック・ビルバオ*|
+br|7|FW|ヴィニシウス・ジュニオール|びにしうす びにしうすじゅにおーる|2000-07-12|レアル・マドリード*|93,85,80,91,31,71
+br|10|FW|ネイマール||1992-02-05|サントス*|
+br|11|FW|ラフィーニャ||1996-12-14|バルセロナ*|91,86,85,87,54,76
+br|19|FW|エンドリッキ|えんどりっく|2006-07-21|リヨン*|87,81,66,80,30,73
+br|22|FW|ガブリエウ・マルティネッリ|がぶりえるまるてぃねっり|2001-06-18|アーセナル*|88,76,74,82,46,69
+br|9|FW|マテウス・クーニャ||1999-05-27|マンチェスター・ユナイテッド*|77,86,79,84,44,73
+br|8|MF|ブルーノ・ギマランイス|ぎまらえす|1997-11-16|ニューカッスル*|59,75,85,84,80,80
+br|3|DF|ガブリエウ・マガリャンイス|がぶりえるまがりゃいす まがりゃんえす|1997-12-19|アーセナル*|64,44,64,66,91,84
+br|4|DF|マルキーニョス||1994-05-14|パリ・サンジェルマン*|74,56,75,73,89,78
+br|1|GK|アリソン||1992-10-02|リヴァプール*|
+ar|9|FW|フリアン・アルバレス||2000-01-31|アトレティコ・マドリード*|86,86,82,87,58,77
+ar|22|FW|ラウタロ・マルティネス||1997-08-22|インテル*|80,88,76,85,51,74
+ar|24|MF|エンソ・フェルナンデス||2001-01-17|チェルシー*|68,78,86,83,74,76
+ar|20|MF|アレクシス・マック・アリスター|まかりすたー|1998-12-24|リヴァプール*|61,81,83,82,77,74
+ar|18|FW|ニコ・パス||2004-09-08|コモ*|81,78,79,84,54,68
+ar|7|MF|ロドリゴ・デ・パウル||1994-05-24|インテル・マイアミ*|75,77,83,83,75,83
+ar|13|DF|クリスティアン・ロメロ||1998-04-27|トッテナム*|64,48,62,64,83,81
+ar|23|GK|エミリアーノ・マルティネス||1992-09-02|アストン・ビラ*|
+de|10|MF|ジャマル・ムシアラ|むしあら|2003-02-26|バイエルン*|79,81,79,90,62,65
+de|17|MF|フロリアン・ヴィルツ||2003-05-03|リヴァプール*|77,79,86,88,54,61
+de|6|DF|ヨシュア・キミッヒ|きみひ|1995-02-08|バイエルン*|71,73,90,84,81,79
+de|7|FW|カイ・ハヴァーツ||1999-06-11|アーセナル*|69,79,77,80,48,72
+de|2|DF|アントニオ・リュディガー||1993-03-03|レアル・マドリード*|75,54,71,69,83,85
+de|1|GK|マヌエル・ノイアー||1986-03-27|バイエルン*|
+pt|8|MF|ブルーノ・フェルナンデス||1994-09-08|マンチェスター・ユナイテッド*|67,85,92,85,68,75
+pt|23|MF|ヴィティーニャ||2000-02-13|パリ・サンジェルマン*|72,81,88,91,75,70
+pt|15|MF|ジョアン・ネヴェス||2004-09-27|パリ・サンジェルマン*|72,75,84,87,86,82
+pt|25|DF|ヌーノ・メンデス||2002-06-19|パリ・サンジェルマン*|94,77,80,86,84,80
+pt|10|MF|ベルナルド・シウバ||1994-08-10|マンチェスター・シティ*|50,77,84,87,71,65
+pt|17|FW|ラファエル・レオン|れあん|1999-06-10|ミラン*|93,79,79,83,30,73
+pt|11|FW|ジョアン・フェリックス||1999-11-10|アル・ナスル*|81,81,79,84,45,71
+pt|3|DF|ルベン・ディアス||1997-05-14|マンチェスター・シティ*|58,44,69,69,87,83
+pt|1|GK|ディオゴ・コスタ||1999-09-19|ポルト*|
+no|9|FW|アーリング・ハーランド|ほーらん はーらん|2000-07-21|マンチェスター・シティ*|87,92,71,80,47,89
+no|10|MF|マルティン・ウーデゴール|えーでごーる|1998-12-17|アーセナル*|65,78,88,87,66,63
+nl|4|DF|フィルジル・ファン・ダイク|ばんだいく|1991-07-08|リヴァプール*|
+nl|11|FW|コーディ・ガクポ||1999-05-07|リヴァプール*|
+nl|21|MF|フレンキー・デ・ヨング||1997-05-12|バルセロナ*|
+nl|10|FW|メンフィス・デパイ||1994-02-13|コリンチャンス*|
+be|7|MF|ケヴィン・デ・ブライネ|でぶるいね|1991-06-28|ナポリ*|
+be|1|GK|ティボー・クルトワ||1992-05-11|レアル・マドリード*|
+be|11|FW|ジェレミー・ドク||2002-05-27|マンチェスター・シティ*|
+kr|7|FW|ソン・フンミン|そんふんみん|1992-07-08|ロサンゼルスFC*|
+kr|19|MF|イ・ガンイン|いがんいん|2001-02-19|パリ・サンジェルマン*|
+eg|10|FW|モハメド・サラー|さら|1992-06-15|リヴァプール*|
+uy|8|MF|フェデリコ・バルベルデ||1998-07-22|レアル・マドリード*|
+hr|10|MF|ルカ・モドリッチ||1985-09-09|ミラン*|
+co|7|FW|ルイス・ディアス||1997-01-13|バイエルン*|
+co|10|MF|ハメス・ロドリゲス||1991-07-12|ミネソタ・ユナイテッド*|
+ca|19|DF|アルフォンソ・デイヴィス||2000-11-02|バイエルン*|
+us|10|FW|クリスチャン・プリシッチ|ぷりしっく|1998-09-18|ミラン*|
+ma|2|DF|アクラフ・ハキミ||1998-11-04|パリ・サンジェルマン*|
+tr|8|FW|アルダ・ギュレル||2005-02-25|レアル・マドリード*|
+se|9|FW|アレクサンデル・イサク||1999-09-21|リヴァプール*|
+se|17|FW|ヴィクトル・ギェケレシュ|よけれす ぎょけれす|1998-06-04|アーセナル*|
+sn|10|FW|サディオ・マネ||1992-04-10|アル・ナスル*|`;
+const CO={jp:['日本','#12307c','#0a1d52'],fr:['フランス','#1d3a94','#b81a2c'],'gb-eng':['イングランド','#b3182a','#1c2f66'],es:['スペイン','#b5121b','#7d0a12'],br:['ブラジル','#0b7a3b','#0c3f8c'],ar:['アルゼンチン','#2a74a8','#1b5280'],de:['ドイツ','#2b2b30','#b3121d'],pt:['ポルトガル','#0b6b3a','#b3121d'],no:['ノルウェー','#a8152a','#12275c'],nl:['オランダ','#b84a00','#8a3600'],be:['ベルギー','#a5121f','#26262b'],kr:['韓国','#b3182a','#173a7a'],eg:['エジプト','#a8152a','#26262b'],uy:['ウルグアイ','#1f6ea6','#124a75'],hr:['クロアチア','#b3182a','#173a7a'],co:['コロンビア','#17408f','#a8152a'],ca:['カナダ','#b3182a','#7d0f1c'],us:['アメリカ','#1d3a80','#a8152a'],ma:['モロッコ','#a8152a','#0d5c36'],tr:['トルコ','#b3182a','#7d0f1c'],se:['スウェーデン','#0f5a94','#0b3f69'],sn:['セネガル','#0b6b3a','#a8152a']};
+const PO={GK:'ゴールキーパー',DF:'ディフェンダー',MF:'ミッドフィルダー',FW:'フォワード'};
+const nz=t=>String(t).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/ゔぁ/g,'ば').replace(/ゔぃ/g,'び').replace(/ゔぇ/g,'べ').replace(/ゔぉ/g,'ぼ').replace(/ゔ/g,'ぶ').replace(/[ぁぃぅぇぉっゃゅょ]/g,c=>String.fromCharCode(c.charCodeAt(0)+1)).replace(/[\s・･=＝\-ー.]/g,'');
+const DB=RAW.split('\n').map(l=>{const[f,n,po,name,yo,b,t,st]=l.split('|'),[y,m,d]=b.split('-').map(Number),c=n.endsWith('c'),w=t.endsWith('*'),tm=t.replace('*','');
+ return{ref:name,name,country:CO[f][0],flag:f,c1:CO[f][1],c2:CO[f][2],ac:'#ffc629',num:n.replace('c',''),numL:c?tm+'の せばんごう':'ワールドカップの せばんごう',pos:PO[po],st:st?st.split(',').map(Number):null,facts:[['たんじょう日',`${y}年${m}月${d}日`],[w?'ワールドカップの ときの チーム':'いまの チーム',tm]],note:'2026年12月に しらべた ないよう',keys:[name,...yo.split(' '),...name.split('・')].filter(Boolean).map(nz)}});
+const REF=Object.fromEntries(DB.map(p=>[p.ref,p]));
+const found=q=>{q=nz(q);if(!q)return[];const L=[...PLAYERS.map(p=>({...p,keys:[p.name,...p.name.split('・')].map(nz)})),...DB],sc=p=>p.keys.some(k=>k===q)?0:p.keys.some(k=>k.startsWith(q))?1:q.length>1&&p.keys.some(k=>k.includes(q)||k.length>2&&q.includes(k))?2:9;return L.map(p=>[sc(p),p]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>x[1])};
+const own=()=>S.own.map(p=>({c1:'#1c4fa3',c2:'#12366f',ac:'#ffc629',...(Object.hasOwn(REF,p.ref)?REF[p.ref]:{}),id:p.id,name:p.name,waza:p.waza,...(Object.hasOwn(REF,p.ref)?{}:{country:p.country,num:p.num,team:p.team}),own:1}));
+const all=()=>[...PLAYERS,...own()];
+const img=f=>`flags/${f}.png`;
+/* ===== いちらん ===== */
+let cur='';
+function home(){
+ const L=all(),cs=[...new Set(L.map(p=>p.country).filter(Boolean))];if(!cs.includes(cur))cur='';
+ $('chips').innerHTML=['',...cs].map(c=>`<button data-c="${E(c)}" aria-pressed="${c===cur}">${c?E(c):'ぜんぶ'}</button>`).join('');
+ $('grid').innerHTML=L.filter(p=>!cur||p.country===cur).map(p=>`<button class="card" data-id="${E(p.id)}" ${p.soon?'disabled':''} style="--c1:${p.c1};--c2:${p.c2};--ac:${p.ac}">${p.flag?`<img class="f" src="${img(p.flag)}" alt="">`:''}<span class="n">${E(p.num||'')}</span>${mem[p.id]?`<img class="pic" src="${mem[p.id]}" alt="">`:''}<span class="b"><b>${E(p.name)}</b><span>${p.soon?'もうすぐ くるよ':E(p.country||'じぶんの カード')}</span></span></button>`).join('')+`<button class="card add" id="addC"><i>+</i>じぶんで<br>つくる</button>`;
+}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.c;home()}};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.id=='addC'?openAdd():location.hash=b.dataset.id};
+/* ===== せんしゅページ ===== */
+let P=null;
+const radar=s=>{const C=110,R=78,pt=(i,r)=>[C+20+r*Math.sin(i*Math.PI/3),C-r*Math.cos(i*Math.PI/3)],pl=f=>s.map((v,i)=>pt(i,f(v)).map(n=>n.toFixed(1)).join()).join(' ');
+ return `<svg viewBox="0 0 260 220" role="img" aria-label="のうりょくの グラフ" style="width:100%;max-width:360px;display:block;margin:auto"><polygon points="${pl(()=>R)}" fill="#e9e9e9"/><polygon points="${pl(()=>R*.6)}" fill="#d6d6d6"/><polygon points="${pl(v=>R*v/100)}" fill="var(--y)" stroke="var(--c1)" stroke-width="3" stroke-linejoin="round"/>${KEYS.map((k,i)=>{const[x,y]=pt(i,R+13);return`<text x="${x}" y="${y+4}" font-size="12" font-weight="700" text-anchor="${i%3?i<3?'start':'end':'middle'}">${k.replace('体の ','')}</text>`}).join('')}</svg>`};
+const stars=id=>KEYS.map((k,i)=>{const v=S.r[id]?.[i]||0;return`<div class="st" style="grid-template-columns:6.6em minmax(0,1fr)"><span>${k}</span><span class="stars">${[1,2,3,4,5].map(n=>`<button data-k="${i}" data-n="${n}" class="${n<=v?'on':''}" aria-label="${k} ほし${n}">★</button>`).join('')}</span></div>`}).join('');
+function pic(){const m=mem[P.id];$('pic').innerHTML=m?`<img src="${m}" alt="${E(P.name)}">`:'ここに<br>絵か 写真を 入れよう';$('picDel').hidden=!mem[P.id]}
+function show(p){
+ P=p;const facts=p.facts||[['くに',p.country],['チーム',p.team]].filter(f=>f[1]);
+ $('view').style.cssText=`--c1:${p.c1};--c2:${p.c2};--ac:${p.ac}`;
+ $('view').innerHTML=`<div class="hero"><div class="wrap"><div class="bar"><button id="back">← もどる</button>${p.own?'<button id="del">この カードを けす</button>':''}</div>
+ <div>${p.flag?`<div class="ct"><img src="${img(p.flag)}" alt="">${E(p.country)}</div>`:p.country?`<div class="ct">${E(p.country)}</div>`:''}
+ ${p.num?`<p class="lab" style="margin-top:12px">${E(p.numL||'せばんごう')}</p><div class="n big">${E(p.num)}</div>`:''}${p.num2?`<p class="lab">${E(p.num2)}</p>`:''}${p.pos?`<p class="lab">${E(p.pos)}</p>`:''}<h2>${E(p.name)}</h2><div class="n en">${E(p.en||'')}</div></div>
+ <div class="frame" style="margin-bottom:22px"><div class="in" id="pic"></div><div class="row"><button id="draw">絵を かく</button><button id="photo">写真</button><button id="picDel" class="sub">けす</button></div></div></div></div>
+ ${facts.length?`<dl class="facts" style="margin:0"><div class="wrap">${facts.map(f=>`<div><dt>${E(f[0])}</dt><dd>${E(f[1])}</dd></div>`).join('')}</div></dl>`:''}
+ <div class="white"><div class="wrap two">${p.st?`<section><h3 class="sec">のうりょく</h3>${radar(p.st)}${p.st.map((v,i)=>`<div class="st"><span>${KEYS[i]}</span><span class="t"><i style="width:${v}%"></i></span><span class="n">${v}</span></div>`).join('')}<p class="small">数字は ゲーム「EA FC 27」より</p></section>`:''}
+ <section><h3 class="sec">ぼくの ひょうか</h3><p>★を おして、じぶんで きめよう。</p><div id="stars">${stars(p.id)}</div></section></div></div>
+ ${p.own?`<div class="waza"><div class="wrap"><p><label for="wz">ひっさつわざ（じぶんで 名前を つけよう）</label></p><input id="wz" maxlength="30" value="${E(p.waza||'')}" autocomplete="off"></div></div>`:p.waza?`<div class="waza"><div class="wrap"><p>ひっさつわざ</p><h3>${E(p.waza)}</h3><p>${E(p.wazaT||'')}</p><p class="small">${E(p.waza2||'')}</p></div></div>`:''}
+ <div class="white"><div class="wrap two">${p.line?`<section><h3 class="sec">ものがたり</h3><ol class="line">${p.line.map(l=>`<li${l[3]?' class="hi"':''}><span class="n">${l[0]}<small>さい</small></span><span><b>${E(l[1])}</b>${E(l[2])}</span></li>`).join('')}</ol><div class="road">${p.road.map(r=>`<span><img src="${img(r[0])}" alt="">${E(r[1])}</span>`).join('<span>→</span>')}</div><p class="small">${E(p.asof||'')}</p></section>`:''}
+ <section><h3 class="sec"><label for="memo">すごいと 思った ところ</label></h3><textarea id="memo" rows="5">${E(S.memo[p.id]||'')}</textarea>
+ <h3 class="sec" style="margin-top:22px"><label for="tr">まねしたい プレー</label></h3><input id="tr" value="${E(S.t[p.id]||'')}" autocomplete="off"><p>できたら シールを おそう。</p><div class="seal" id="seal">${[0,1,2].map(i=>`<button data-i="${i}" aria-label="シール${i+1}">${S.seal[p.id]?.[i]?'★':''}</button>`).join('')}</div>${p.note?`<p class="small">${E(p.note)}</p>`:''}</section></div></div>`;
+ pic();
+ $('back').onclick=()=>{location.hash=''};
+ if(p.own)$('wz').oninput=e=>{const o=S.own.find(o=>o.id===p.id);if(o){o.waza=e.target.value;save()}};
+ $('memo').oninput=e=>{S.memo[p.id]=e.target.value;save()};
+ $('tr').oninput=e=>{S.t[p.id]=e.target.value;save()};
+ $('stars').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k,n=+b.dataset.n,r=S.r[p.id]={...S.r[p.id]};r[k]=r[k]===n?n-1:n;save();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.n<=r[k]))};
+ $('seal').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=S.seal[p.id]={...S.seal[p.id]},i=b.dataset.i;s[i]=s[i]?0:1;save();b.textContent=s[i]?'★':''};
+ $('draw').onclick=openDraw;$('photo').onclick=()=>{$('pick').value='';$('pick').click()};
+ twice($('picDel'),'ほんとに けす？',async()=>{await pics.set(p.id);pic()});
+ if(p.own)twice($('del'),'もういちど おすと けします',async()=>{S.own=S.own.filter(o=>o.id!==p.id);for(const k of['r','memo','t','seal'])delete S[k][p.id];save();await pics.set(p.id);location.hash=''});
+}
+function twice(b,msg,fn){const t=b.textContent;let on=0,tm;b.onclick=()=>{clearTimeout(tm);if(on){on=0;b.textContent=t;fn()}else{on=1;b.textContent=msg;tm=setTimeout(()=>{on=0;b.textContent=t},3500)}}}
+function route(){const p=all().find(x=>x.id===location.hash.slice(1)&&!x.soon);$('home').hidden=!!p;$('view').hidden=!p;if(p)show(p);else{P=null;$('view').innerHTML='';home()}scrollTo(0,0)}
+addEventListener('hashchange',route);
+/* ===== 写真 ===== */
+$('pick').onchange=async e=>{const f=e.target.files[0],id=P?.id;if(!f||!id)return;const u=URL.createObjectURL(f),i=new Image();i.onload=async()=>{const c=document.createElement('canvas');c.width=800;c.height=1000;const s=Math.max(800/i.width,1000/i.height),w=i.width*s,h=i.height*s;c.getContext('2d').drawImage(i,(800-w)/2,(1000-h)/2,w,h);URL.revokeObjectURL(u);await pics.set(id,c.toDataURL('image/jpeg',.88));if(P?.id===id)pic()};i.onerror=()=>{URL.revokeObjectURL(u);if(P?.id===id)$('pic').textContent='この 写真は 開けませんでした'};i.src=u};
+/* ===== おえかき ===== */
+const cx=$('cv').getContext('2d',{willReadFrequently:true});let col='#17181c',und=[],pen=null;
+const COL=['#17181c','#d7263d','#ff8a00','#ffd21f','#1f9d4d','#1c6dd0','#7b3fb5','#8a5a35','#f3c9a5','#ffffff'];
+$('pal').innerHTML=COL.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="${c=='#ffffff'?'けしゴム（白）':'いろ'}" aria-pressed="${c==col}"></button>`).join('');
+$('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=b.dataset.c;$('pal').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+const wipe=()=>{cx.fillStyle='#fff';cx.fillRect(0,0,800,1000)},snap=()=>{und.push(cx.getImageData(0,0,800,1000));if(und.length>8)und.shift()};
+function openDraw(){und=[];wipe();$('dDraw').showModal();const m=mem[P.id];if(m){const i=new Image();i.onload=()=>cx.drawImage(i,0,0,800,1000);i.src=m}}
+const at=e=>{const r=$('cv').getBoundingClientRect();return[(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*1000/r.height]};
+$('cv').onpointerdown=e=>{if(pen!==null)return;e.preventDefault();pen=e.pointerId;$('cv').setPointerCapture(pen);snap();cx.strokeStyle=col;cx.lineWidth=col=='#ffffff'?44:14;cx.lineCap=cx.lineJoin='round';cx.beginPath();const p=at(e);cx.moveTo(...p);cx.lineTo(p[0]+.1,p[1]);cx.stroke()};
+$('cv').onpointermove=e=>{if(e.pointerId!==pen)return;cx.lineTo(...at(e));cx.stroke()};
+$('cv').onpointerup=$('cv').onpointercancel=e=>{if(e.pointerId===pen)pen=null};
+$('dUndo').onclick=()=>{const u=und.pop();if(u)cx.putImageData(u,0,0)};
+$('dClr').onclick=()=>{snap();wipe()};
+$('dNo').onclick=()=>$('dDraw').close();
+$('dOk').onclick=async()=>{await pics.set(P.id,$('cv').toDataURL('image/jpeg',.9));$('dDraw').close();pic()};
+/* ===== じぶんの カード ===== */
+const F=['aName','aCountry','aNum','aTeam','aWaza'];
+const openAdd=()=>{hits();$('dAdd').showModal()};
+function hits(){const v=$('aName').value.trim(),L=v?found(v):[];
+ $('aHit').innerHTML=L.length?'<p>この せんしゅかな？ おすと カードが できるよ。</p>'+L.map(p=>`<button type="button" data-n="${E(p.name)}"><img src="${img(p.flag)}" alt=""><span><b>${E(p.name)}</b><small>${E(p.country)}・${E(p.pos)}</small></span></button>`).join(''):v?'<p>まだ のっていない せんしゅです。名前だけで つくって、あとは おうちの人に たのもう。</p>':'<p>名前を ひらがなで 入れると、せんしゅが 出てくるよ。</p>';
+ $('aGo').hidden=!v||L.length>0&&!$('aMore').open}
+$('aName').oninput=hits;$('aMore').ontoggle=hits;
+$('aHit').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n,h=PLAYERS.find(p=>p.name===n)||S.own.find(p=>p.ref===n);let id=h?.id;if(!id){id='own-'+Date.now();S.own.push({id,name:n,ref:n,waza:''});save()}$('af').reset();$('aMore').open=false;$('dAdd').close();location.hash=id};
+$('toAdd').onclick=openAdd;$('aNo').onclick=()=>$('dAdd').close();
+$('af').onsubmit=e=>{e.preventDefault();if($('aGo').hidden){$('aHit').querySelector('button')?.focus();return}const[name,country,num,team,waza]=F.map(i=>$(i).value.trim());if(!name)return;const id='own-'+Date.now();S.own.push({id,name,country,num,team,waza});save();$('af').reset();$('aMore').open=false;$('dAdd').close();location.hash=id};
+/* ===== バックアップ ===== */
+$('bkOut').onclick=async()=>{$('bk').value=JSON.stringify(S);try{await navigator.clipboard.writeText($('bk').value);$('bkMsg').textContent='コピーしました。メモアプリなどに貼ってください。'}catch(e){$('bk').select();$('bkMsg').textContent='上の文字を長押しして、コピーしてください。'}};
+$('bkIn').onclick=()=>{try{const o=JSON.parse($('bk').value);if(!o||!o.r||!o.memo)throw 0;S=clean(o);save();home();$('bkMsg').textContent='もどしました。'}catch(e){$('bkMsg').textContent='読みこめませんでした。コピーした文字を、そのまま全部貼ってください。'}};
+$('fOut').onclick=()=>{const n=new Date(),d=n.getFullYear()+String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,pics:mem})],{type:'application/json'}));a.download='meikan-'+d+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('bkMsg').textContent='「ファイル」アプリの ダウンロードに 入ります。'};
+$('fIn').onclick=()=>{$('fPick').value='';$('fPick').click()};
+$('fPick').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||!o.r||!o.memo)throw 0;S=clean(o);save();for(const[k,v]of Object.entries(o.pics||{}))if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v))await pics.set(k,v);home();$('bkMsg').textContent='もどしました。'}catch(x){$('bkMsg').textContent='この ファイルは 読みこめませんでした。'}};
+navigator.storage?.persist?.().catch(()=>{});
+route();pics.load().then(()=>{if(P)pic();else home()});
+/* 新しい版が届いて読み直しになっても、書きかけを残す */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({f:F.map(i=>$(i).value),add:$('dAdd').open,draw:$('dDraw').open&&P?{id:P.id,d:$('cv').toDataURL('image/jpeg',.9)}:null}));
+hot?.ready?.(d=>{if(!d?.f)return;F.forEach((i,n)=>$(i).value=d.f[n]||'');if(d.add)openAdd();if(d.draw&&P?.id===d.draw.id){und=[];wipe();$('dDraw').showModal();const i=new Image();i.onload=()=>cx.drawImage(i,0,0);i.src=d.draw.d}});
+}
+</script>
+</body>
+</html>
